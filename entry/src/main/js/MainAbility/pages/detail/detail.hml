@@ -1,0 +1,73 @@
+<list class="page">
+  <list-item class="pad"></list-item>
+  <list-item class="row-message" if="{{missing}}">
+    <div class="col">
+      <text class="message">{{ $t('strings.detail_missing') }}</text>
+    </div>
+  </list-item>
+  <list-item class="row-heading" if="{{found}}">
+    <div class="col">
+      <text class="heading">{{orderTitle}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{found}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_price') }}</text>
+      <text class="fact-value">{{price}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{found}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_marketplace') }}</text>
+      <text class="fact-value">{{marketplace}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{hasBuyer}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_buyer') }}</text>
+      <text class="fact-value">{{buyer}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{hasShipTo}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_ship_to') }}</text>
+      <text class="fact-value">{{shipTo}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{hasQuantity}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_quantity') }}</text>
+      <text class="fact-value">{{quantity}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{found}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_status') }}</text>
+      <text class="fact-value">{{status}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{hasShipBy}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_ship_by') }}</text>
+      <text class="fact-value">{{shipBy}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{hasSold}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_sold') }}</text>
+      <text class="fact-value">{{sold}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-fact" if="{{hasReference}}">
+    <div class="col">
+      <text class="fact-label">{{ $t('strings.detail_order_number') }}</text>
+      <text class="fact-value">{{reference}}</text>
+    </div>
+  </list-item>
+  <list-item class="row-button">
+    <div class="col">
+      <input type="button" class="button" value="{{ $t('strings.action_back') }}" onclick="back"></input>
+    </div>
+  </list-item>
+  <list-item class="pad"></list-item>
+</list>

@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "MainAbility_label", "value": "Crossly" },
+    { "name": "MainAbility_desc", "value": "Revenue, orders to ship and unread messages from your Crossly account." },
+    { "name": "internet_reason", "value": "Loads your numbers and orders from crossly.net." }
+  ]
+}
