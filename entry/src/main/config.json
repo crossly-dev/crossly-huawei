@@ -9,9 +9,6 @@
   },
   "deviceConfig": {},
   "module": {
-    "package": "net.crossly.watch",
-    "name": ".entry",
-    "mainAbility": ".MainAbility",
     "deviceType": [
       "liteWearable"
     ],
