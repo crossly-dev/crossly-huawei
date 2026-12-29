@@ -23,13 +23,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Icons
+      - name: Icons match the brand mark
+        id: icons
+        run: node scripts/make-icons.mjs --check
+      - name: Regenerate the icons for download
+        if: failure() && steps.icons.outcome == 'failure'
         run: node scripts/make-icons.mjs
-      - name: Static checks of the watch app
-        run: node --import ./test/register.mjs scripts/check-app.mjs
-      - name: Unit tests
-        run: node --import ./test/register.mjs --test "test/*.test.mjs"
-      - uses: actions/upload-artifact@v4
+      - name: Upload the regenerated icons
+        if: failure() && steps.icons.outcome == 'failure'
+        uses: actions/upload-artifact@v4
         with:
           name: icons
           path: |
@@ -38,12 +40,18 @@ jobs:
             entry/src/main/js/MainAbility/common/logo.png
             store/icon-216.png
           if-no-files-found: error
+      - name: Static checks of the watch app
+        run: node --import ./test/register.mjs scripts/check-app.mjs
+      - name: Unit tests
+        run: node --import ./test/register.mjs --test "test/*.test.mjs"
 
   build:
-    name: Build with Huawei command line tools
+    name: Build the watch app (hvigorw assembleHap)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     env:
+      # Command Line Tools for HarmonyOS 5.1.0.840 from Huawei's public mirror: no account, no login.
+      # It carries hvigorw, ohpm and the HarmonyOS SDK for API 18, lite wearable toolchain included.
       CLT_URL: https://repo.huaweicloud.com/harmonyos/ohpm/5.1.0/commandline-tools-linux-x64-5.1.0.840.zip
       CLT_SHA256: 1dcefa4741dc289277560b2802040e0c45b433898d8db453d711d5376e0478f1
     steps:
@@ -51,49 +59,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Icons
-        run: node scripts/make-icons.mjs
       - name: Cache the command line tools archive
         id: clt
         uses: actions/cache@v4
         with:
           path: ~/clt.zip
           key: harmonyos-clt-${{ env.CLT_SHA256 }}
-      - name: Download the command line tools (public Huawei mirror, no account)
+      - name: Download the command line tools
         if: steps.clt.outputs.cache-hit != 'true'
-        run: curl -fSL --retry 3 -o ~/clt.zip "$CLT_URL"
+        run: curl -fsSL --retry 3 -o ~/clt.zip "$CLT_URL"
       - name: Verify and unpack
         run: |
           echo "$CLT_SHA256  $HOME/clt.zip" | sha256sum -c -
           unzip -q ~/clt.zip -d "$HOME"
-          ls "$HOME/command-line-tools"
-          ls "$HOME/command-line-tools/bin" "$HOME/command-line-tools/sdk" "$HOME/command-line-tools/sdk/default" || true
-          ls "$HOME/command-line-tools/sdk/default/openharmony" || true
-          ls "$HOME/command-line-tools/sdk/default/openharmony/js/build-tools" || true
-          df -h "$HOME" | tail -1
           echo "$HOME/command-line-tools/bin" >> "$GITHUB_PATH"
           echo "DEVECO_SDK_HOME=$HOME/command-line-tools/sdk" >> "$GITHUB_ENV"
       - name: Tool versions
         run: |
+          cat "$HOME/command-line-tools/version.txt" || true
+          echo "hvigorw $(hvigorw --version)"
+          echo "ohpm $(ohpm --version)"
           java -version 2>&1 | head -1
-          hvigorw --version || true
-          ohpm --version || true
-      - name: hvigorw assembleHap (debug)
+      - name: Build (debug)
         run: |
           ohpm install --all
           hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
-          mkdir -p out/debug && cp -r entry/build/default/outputs/default/. out/debug/
-          mkdir -p out/debug-js && cp -r entry/build/default/intermediates/lite_source/default/. out/debug-js/
-      - name: hvigorw assembleHap (release)
+          mkdir -p out/debug out/debug-js
+          cp -r entry/build/default/outputs/default/. out/debug/
+          cp -r entry/build/default/intermediates/lite_source/default/. out/debug-js/
+      - name: Build (release)
         run: |
           hvigorw clean --no-daemon
           hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon
-          mkdir -p out/release && cp -r entry/build/default/outputs/default/. out/release/
-          mkdir -p out/release-js && cp -r entry/build/default/intermediates/lite_source/default/. out/release-js/
-          find out -type f | xargs ls -la
-      - uses: actions/upload-artifact@v4
-        if: always()
+          mkdir -p out/release out/release-js
+          cp -r entry/build/default/outputs/default/. out/release/
+          cp -r entry/build/default/intermediates/lite_source/default/. out/release-js/
+      - name: Check what was built
+        run: node scripts/check-build.mjs out
+      - name: Upload the unsigned packages
+        uses: actions/upload-artifact@v4
         with:
-          name: build-exploration
-          path: out/**
-          if-no-files-found: warn
+          name: crossly-huawei-unsigned
+          path: |
+            out/debug/entry-default-unsigned.hap
+            out/release/entry-default-unsigned.hap
+          if-no-files-found: error

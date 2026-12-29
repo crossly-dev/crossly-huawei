@@ -55,7 +55,20 @@ export function fullBleed(source) {
       dark = [data[at], data[at + 1], data[at + 2]];
     }
   }
-  const threshold = darkest + 24;
+  // The darkest pixel may be an outlier: take the most common colour among the dark pixels instead.
+  const counts = new Map();
+  let most = 0;
+  for (let i = 0; i < width * height; i += 1) {
+    if (luminance(image, i % width, Math.floor(i / width)) > darkest + 24) continue;
+    const key = (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2];
+    const count = (counts.get(key) || 0) + 1;
+    counts.set(key, count);
+    if (count > most) {
+      most = count;
+      dark = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+    }
+  }
+  const threshold = (dark[0] * 299 + dark[1] * 587 + dark[2] * 114) / 1000 + 24;
 
   const outside = new Uint8Array(width * height);
   const stack = [];
