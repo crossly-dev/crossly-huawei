@@ -78,34 +78,22 @@ jobs:
           java -version 2>&1 | head -1
           hvigorw --version || true
           ohpm --version || true
-      - name: hvigorw assembleHap
-        id: hvigor
-        continue-on-error: true
+      - name: hvigorw assembleHap (debug)
         run: |
-          ohpm install --all || true
-          hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon --stacktrace
-      - name: Build outputs
-        if: always()
+          ohpm install --all
+          hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
+          mkdir -p out/debug && cp -r entry/build/default/outputs/default/. out/debug/
+          mkdir -p out/debug-js && cp -r entry/build/default/intermediates/lite_source/default/. out/debug-js/
+      - name: hvigorw assembleHap (release)
         run: |
-          find entry/build -maxdepth 6 -type f 2>/dev/null | head -100 || true
-      - name: ace-loader lite bundle
-        id: ace
-        continue-on-error: true
-        run: |
-          ACE="$HOME/command-line-tools/sdk/default/openharmony/js/build-tools/ace-loader"
-          ls "$ACE" | head -40
-          cd "$ACE"
-          "$HOME/command-line-tools/tool/node/bin/node" ./node_modules/webpack/bin/webpack.js --config webpack.lite.config.js \
-            --env buildMode=debug --env deviceType=liteWearable \
-            --env aceModuleRoot="$GITHUB_WORKSPACE/entry/src/main/js/MainAbility" \
-            --env aceModuleBuild="$RUNNER_TEMP/lite-out" \
-            --env cachePath="$RUNNER_TEMP/lite-cache"
-          find "$RUNNER_TEMP/lite-out" -type f | head -80
+          hvigorw clean --no-daemon
+          hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon
+          mkdir -p out/release && cp -r entry/build/default/outputs/default/. out/release/
+          mkdir -p out/release-js && cp -r entry/build/default/intermediates/lite_source/default/. out/release-js/
+          find out -type f | xargs ls -la
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: build-exploration
-          path: |
-            entry/build/**
-            ${{ runner.temp }}/lite-out/**
+          path: out/**
           if-no-files-found: warn

@@ -9,7 +9,12 @@
   },
   "deviceConfig": {},
   "module": {
-    "deviceType": ["liteWearable"],
+    "package": "net.crossly.watch",
+    "name": ".entry",
+    "mainAbility": ".MainAbility",
+    "deviceType": [
+      "liteWearable"
+    ],
     "distro": {
       "deliveryWithInstall": true,
       "moduleName": "entry",
@@ -44,7 +49,9 @@
         "name": "ohos.permission.INTERNET",
         "reason": "$string:internet_reason",
         "usedScene": {
-          "ability": ["MainAbility"],
+          "ability": [
+            "MainAbility"
+          ],
           "when": "always"
         }
       }
